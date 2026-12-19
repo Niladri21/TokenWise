@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Badge, Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +62,11 @@ type FieldErrors = Partial<Record<keyof WorkloadLine, string>>;
 
 export interface WorkloadFormProps {
   onValidated?: (lines: ValidatedWorkloadLine[]) => void;
+  onDraftChange?: () => void;
+  /** Optional persisted validated lines used to hydrate initial draft rows once. */
+  initialLines?: readonly ValidatedWorkloadLine[];
+  /** When true, prevents submitting while persisted session hydration is in progress. */
+  isHydrating?: boolean;
 }
 
 let fallbackCounter = 0;
@@ -77,9 +82,9 @@ function generateLineId(): string {
   return `wl-${Date.now()}-${fallbackCounter}`;
 }
 
-function createEmptyLine(): WorkloadLineDraft {
+function createEmptyLine(id?: string): WorkloadLineDraft {
   return {
-    id: generateLineId(),
+    id: id ?? generateLineId(),
     provider: "openai",
     modelId: "",
     requestsPerMonth: "",
@@ -89,6 +94,21 @@ function createEmptyLine(): WorkloadLineDraft {
     qualityRequirement: "good_enough",
     cacheablePrefixShare: "0",
     batchEligibleShare: "0",
+  };
+}
+
+function toDraftLine(line: ValidatedWorkloadLine): WorkloadLineDraft {
+  return {
+    id: line.id,
+    provider: line.provider,
+    modelId: line.modelId,
+    requestsPerMonth: String(line.requestsPerMonth),
+    inputTokensPerRequest: String(line.inputTokensPerRequest),
+    outputTokensPerRequest: String(line.outputTokensPerRequest),
+    taskType: line.taskType,
+    qualityRequirement: line.qualityRequirement,
+    cacheablePrefixShare: String(line.cacheablePrefixShare),
+    batchEligibleShare: String(line.batchEligibleShare),
   };
 }
 
@@ -121,10 +141,18 @@ const inputBaseClass =
 const inputValidClass = "border-border-default hover:border-border-accent";
 const inputErrorClass = "border-rose-500/70 focus:ring-rose-500/50";
 
-export function WorkloadForm({ onValidated }: WorkloadFormProps) {
-  const [lines, setLines] = useState<WorkloadLineDraft[]>(() => [
-    createEmptyLine(),
-  ]);
+export function WorkloadForm({
+  onValidated,
+  onDraftChange,
+  initialLines,
+  isHydrating = false,
+}: WorkloadFormProps) {
+  const formInstanceId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const [lines, setLines] = useState<WorkloadLineDraft[]>(() =>
+    initialLines && initialLines.length > 0
+      ? initialLines.map(toDraftLine)
+      : [createEmptyLine(`wl-${formInstanceId || "init"}-1`)]
+  );
   const [errorsByLine, setErrorsByLine] = useState<Record<string, FieldErrors>>(
     {}
   );
@@ -132,17 +160,39 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
     ValidatedWorkloadLine[] | null
   >(null);
 
+  const hasUserEditedRef = useRef(false);
+  const hasHydratedInitialRef = useRef(
+    Boolean(initialLines && initialLines.length > 0)
+  );
+
+  useEffect(() => {
+    if (
+      hasHydratedInitialRef.current ||
+      hasUserEditedRef.current ||
+      !initialLines ||
+      initialLines.length === 0
+    ) {
+      return;
+    }
+
+    hasHydratedInitialRef.current = true;
+    // Hydrate persisted validated lines once after mount without treating it as a user edit.
+    setLines(initialLines.map(toDraftLine));
+  }, [initialLines]);
+
   function updateField<K extends keyof WorkloadLineDraft>(
     lineId: string,
     field: K,
     value: WorkloadLineDraft[K]
   ) {
+    hasUserEditedRef.current = true;
     setLines((prev) =>
       prev.map((line) =>
         line.id === lineId ? { ...line, [field]: value } : line
       )
     );
     setValidatedLines(null);
+    onDraftChange?.();
     setErrorsByLine((prev) => {
       const existing = prev[lineId];
       if (!existing || !existing[field]) {
@@ -155,11 +205,14 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
   }
 
   function handleAddLine() {
+    hasUserEditedRef.current = true;
     setLines((prev) => [...prev, createEmptyLine()]);
     setValidatedLines(null);
+    onDraftChange?.();
   }
 
   function handleRemoveLine(lineId: string) {
+    hasUserEditedRef.current = true;
     setLines((prev) => {
       if (prev.length <= 1) {
         return prev;
@@ -175,10 +228,15 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
       return next;
     });
     setValidatedLines(null);
+    onDraftChange?.();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isHydrating) {
+      return;
+    }
+    hasUserEditedRef.current = true;
 
     const nextErrors: Record<string, FieldErrors> = {};
     const parsed: ValidatedWorkloadLine[] = [];
@@ -203,6 +261,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
 
     if (Object.keys(nextErrors).length > 0) {
       setValidatedLines(null);
+      onDraftChange?.();
       return;
     }
 
@@ -256,7 +315,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                   disabled={lines.length <= 1}
                   onClick={() => handleRemoveLine(line.id)}
                   aria-label={`Remove workload line ${lineNumber}`}
-                  className="h-8 px-2.5 text-xs text-secondary hover:text-rose-300"
+                  className="h-8 px-2.5 text-xs text-secondary hover:text-rose-600 dark:hover:text-rose-300"
                 >
                   Remove
                 </Button>
@@ -308,7 +367,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`provider-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.provider}
                       </p>
@@ -348,7 +407,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`modelId-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.modelId}
                       </p>
@@ -393,7 +452,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`requestsPerMonth-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.requestsPerMonth}
                       </p>
@@ -442,7 +501,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`inputTokensPerRequest-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.inputTokensPerRequest}
                       </p>
@@ -491,7 +550,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`outputTokensPerRequest-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.outputTokensPerRequest}
                       </p>
@@ -542,7 +601,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`taskType-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.taskType}
                       </p>
@@ -595,7 +654,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`qualityRequirement-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.qualityRequirement}
                       </p>
@@ -643,7 +702,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`cacheablePrefixShare-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.cacheablePrefixShare}
                       </p>
@@ -691,7 +750,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
                       <p
                         id={`batchEligibleShare-error-${line.id}`}
                         role="alert"
-                        className="text-xs text-rose-400"
+                        className="text-xs text-rose-600 dark:text-rose-400"
                       >
                         {lineErrors.batchEligibleShare}
                       </p>
@@ -707,7 +766,7 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
       {validatedLines && (
         <div
           role="status"
-          className="rounded-xl border border-accent-emerald/30 bg-[var(--tw-accent-emerald-soft)] px-4 py-3 text-sm text-emerald-200"
+          className="rounded-xl border border-accent-mint/35 bg-[var(--tw-accent-mint-soft)] px-4 py-3 text-sm font-medium text-[#167d68] dark:text-[#6ee7cf]"
         >
           Validated {validatedLines.length}{" "}
           {validatedLines.length === 1 ? "workload line" : "workload lines"}{" "}
@@ -725,7 +784,12 @@ export function WorkloadForm({ onValidated }: WorkloadFormProps) {
           + Add workload line
         </Button>
 
-        <Button type="submit" variant="primary" className="w-full sm:w-auto">
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={isHydrating}
+          className="w-full sm:w-auto"
+        >
           Validate workload
         </Button>
       </div>

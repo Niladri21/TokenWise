@@ -1,44 +1,100 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Core surfaces */
-  --tw-bg-canvas: #090a0f;
-  --tw-bg-elevated: #0f111a;
-  --tw-bg-surface: #141724;
-  --tw-bg-surface-hover: #1a1e2e;
-  --tw-bg-glass: rgba(17, 20, 32, 0.72);
+  /* Light theme — neutral surfaces */
+  --tw-bg-canvas: #f7f8fc;
+  --tw-bg-elevated: #eef1f7;
+  --tw-bg-surface: #ffffff;
+  --tw-bg-surface-hover: #f2f4fa;
+  --tw-bg-glass: rgba(255, 255, 255, 0.86);
 
-  /* Borders */
-  --tw-border-subtle: rgba(255, 255, 255, 0.08);
-  --tw-border-default: rgba(255, 255, 255, 0.13);
-  --tw-border-accent: rgba(139, 92, 246, 0.38);
+  /* Light theme — thin borders */
+  --tw-border-subtle: rgba(15, 23, 42, 0.08);
+  --tw-border-default: rgba(15, 23, 42, 0.14);
+  --tw-border-accent: rgba(128, 101, 232, 0.36);
 
-  /* Typography */
-  --tw-text-primary: #f4f6fb;
-  --tw-text-secondary: #a1a9bf;
-  --tw-text-muted: #6c748c;
+  /* Light theme — neutral typography */
+  --tw-text-primary: #111420;
+  --tw-text-secondary: #4b5568;
+  --tw-text-muted: #6b7280;
 
-  /* Brand accents: Violet + Electric Blue */
-  --tw-accent-violet: #8b5cf6;
-  --tw-accent-violet-soft: rgba(139, 92, 246, 0.14);
-  --tw-accent-blue: #38bdf8;
-  --tw-accent-blue-soft: rgba(56, 189, 248, 0.14);
-  --tw-accent-emerald: #34d399;
-  --tw-accent-emerald-soft: rgba(52, 211, 153, 0.14);
-  --tw-accent-amber: #fbbf24;
-  --tw-accent-amber-soft: rgba(251, 191, 36, 0.12);
+  /* Approved brand accents (consistent across light and dark themes) */
+  --tw-accent-violet: #8065e8;
+  --tw-accent-violet-soft: rgba(128, 101, 232, 0.12);
+  --tw-accent-mint: #45cdb0;
+  --tw-accent-mint-soft: rgba(69, 205, 176, 0.14);
+  --tw-accent-blue: #5798f7;
+  --tw-accent-blue-soft: rgba(87, 152, 247, 0.14);
 
-  /* Radii */
+  /* Backward-compatible semantic aliases */
+  --tw-accent-emerald: var(--tw-accent-mint);
+  --tw-accent-emerald-soft: var(--tw-accent-mint-soft);
+  --tw-accent-amber: #d97706;
+  --tw-accent-amber-soft: rgba(217, 119, 6, 0.12);
+
+  /* Focus ring */
+  --tw-focus-ring: rgba(128, 101, 232, 0.55);
+
+  /* Radii (cards 14–18px) */
   --tw-radius-sm: 0.5rem;
   --tw-radius-md: 0.75rem;
   --tw-radius-lg: 1rem;
   --tw-radius-pill: 9999px;
 
-  /* Elevation */
+  /* Light theme — restrained elevation */
+  --tw-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.1);
+  --tw-shadow-glow: 0 0 0 1px rgba(128, 101, 232, 0.3),
+    0 8px 20px -10px rgba(128, 101, 232, 0.3);
+
+  /* Grid line helper */
+  --tw-grid-line: rgba(15, 23, 42, 0.04);
+}
+
+.dark {
+  /* Dark theme — neutral surfaces */
+  --tw-bg-canvas: #0c0e14;
+  --tw-bg-elevated: #12151f;
+  --tw-bg-surface: #171b27;
+  --tw-bg-surface-hover: #1e2333;
+  --tw-bg-glass: rgba(23, 27, 39, 0.78);
+
+  /* Dark theme — thin borders */
+  --tw-border-subtle: rgba(255, 255, 255, 0.08);
+  --tw-border-default: rgba(255, 255, 255, 0.13);
+  --tw-border-accent: rgba(128, 101, 232, 0.42);
+
+  /* Dark theme — neutral typography */
+  --tw-text-primary: #f3f5fa;
+  --tw-text-secondary: #a2abc0;
+  --tw-text-muted: #70798f;
+
+  /* Approved brand accents (identical across both themes) */
+  --tw-accent-violet: #8065e8;
+  --tw-accent-violet-soft: rgba(128, 101, 232, 0.16);
+  --tw-accent-mint: #45cdb0;
+  --tw-accent-mint-soft: rgba(69, 205, 176, 0.15);
+  --tw-accent-blue: #5798f7;
+  --tw-accent-blue-soft: rgba(87, 152, 247, 0.16);
+
+  /* Backward-compatible semantic aliases */
+  --tw-accent-emerald: var(--tw-accent-mint);
+  --tw-accent-emerald-soft: var(--tw-accent-mint-soft);
+  --tw-accent-amber: #fbbf24;
+  --tw-accent-amber-soft: rgba(251, 191, 36, 0.12);
+
+  /* Focus ring */
+  --tw-focus-ring: rgba(87, 152, 247, 0.65);
+
+  /* Dark theme — restrained elevation */
   --tw-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
-    0 12px 32px -12px rgba(0, 0, 0, 0.65);
-  --tw-shadow-glow: 0 0 0 1px rgba(139, 92, 246, 0.35),
-    0 10px 28px -10px rgba(139, 92, 246, 0.45);
+    0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --tw-shadow-glow: 0 0 0 1px rgba(128, 101, 232, 0.35),
+    0 10px 24px -10px rgba(128, 101, 232, 0.4);
+
+  /* Grid line helper */
+  --tw-grid-line: rgba(255, 255, 255, 0.03);
 }
 
 @theme inline {
@@ -53,15 +109,21 @@
   --color-secondary: var(--tw-text-secondary);
   --color-muted: var(--tw-text-muted);
   --color-accent-violet: var(--tw-accent-violet);
+  --color-accent-mint: var(--tw-accent-mint);
   --color-accent-blue: var(--tw-accent-blue);
   --color-accent-emerald: var(--tw-accent-emerald);
   --color-accent-amber: var(--tw-accent-amber);
+  --color-focus-ring: var(--tw-focus-ring);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
   color-scheme: dark;
 }
 
@@ -75,7 +137,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(139, 92, 246, 0.32);
+  background-color: rgba(128, 101, 232, 0.28);
   color: var(--tw-text-primary);
 }
 
@@ -90,19 +152,20 @@ body {
 .bg-analytics-grid {
   background-image: linear-gradient(
       to right,
-      rgba(255, 255, 255, 0.03) 1px,
+      var(--tw-grid-line) 1px,
       transparent 1px
     ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.03) 1px,
-      transparent 1px
-    );
+    linear-gradient(to bottom, var(--tw-grid-line) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 .text-gradient-brand {
-  background: linear-gradient(120deg, #f4f6fb 10%, #c4b5fd 55%, #38bdf8 100%);
+  background: linear-gradient(
+    120deg,
+    var(--tw-text-primary) 10%,
+    var(--tw-accent-violet) 55%,
+    var(--tw-accent-blue) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

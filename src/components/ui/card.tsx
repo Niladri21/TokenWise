@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "surface-glass rounded-2xl transition-colors duration-200 hover:border-border-default",
+        "rounded-2xl border border-border-subtle bg-surface text-foreground shadow-[var(--tw-shadow-card)] transition-colors duration-200 hover:border-border-default",
         className
       )}
       {...props}
@@ -35,18 +35,19 @@ export function CardContent({
   return <div className={cn("px-5 pb-5", className)} {...props} />;
 }
 
-type BadgeTone = "neutral" | "violet" | "blue" | "amber";
+export type BadgeTone = "neutral" | "violet" | "mint" | "blue" | "amber";
 
 const badgeTones: Record<BadgeTone, string> = {
-  neutral: "border-border-subtle bg-surface/80 text-secondary",
+  neutral: "border-border-subtle bg-elevated text-secondary",
   violet:
-    "border-accent-violet/30 bg-[var(--tw-accent-violet-soft)] text-[#c4b5fd]",
-  blue: "border-accent-blue/30 bg-[var(--tw-accent-blue-soft)] text-[#7dd3fc]",
+    "border-accent-violet/30 bg-[var(--tw-accent-violet-soft)] text-[#5b3fd6] dark:text-[#c7b8ff]",
+  mint: "border-accent-mint/35 bg-[var(--tw-accent-mint-soft)] text-[#167d68] dark:text-[#6ee7cf]",
+  blue: "border-accent-blue/35 bg-[var(--tw-accent-blue-soft)] text-[#2563c9] dark:text-[#93c1fd]",
   amber:
-    "border-accent-amber/30 bg-[var(--tw-accent-amber-soft)] text-[#fde68a]",
+    "border-accent-amber/35 bg-[var(--tw-accent-amber-soft)] text-[#9a5400] dark:text-[#fcd34d]",
 };
 
-interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
 }
 

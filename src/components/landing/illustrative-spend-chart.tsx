@@ -29,28 +29,28 @@ export function IllustrativeSpendChart({ data }: IllustrativeSpendChartProps) {
         >
           <defs>
             <linearGradient id="illustrativeBaseline" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.34} />
-              <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#8065E8" stopOpacity={0.34} />
+              <stop offset="95%" stopColor="#8065E8" stopOpacity={0.02} />
             </linearGradient>
             <linearGradient id="illustrativeOptimized" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.34} />
-              <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#5798F7" stopOpacity={0.34} />
+              <stop offset="95%" stopColor="#5798F7" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="rgba(255, 255, 255, 0.06)"
+            stroke="var(--tw-border-subtle)"
             vertical={false}
           />
           <XAxis
             dataKey="month"
-            stroke="#6c748c"
+            stroke="var(--tw-text-muted)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
           />
           <YAxis
-            stroke="#6c748c"
+            stroke="var(--tw-text-muted)"
             fontSize={12}
             tickLine={false}
             axisLine={false}
@@ -58,12 +58,14 @@ export function IllustrativeSpendChart({ data }: IllustrativeSpendChartProps) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#111420",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              backgroundColor: "var(--tw-bg-surface)",
+              border: "1px solid var(--tw-border-default)",
               borderRadius: "0.75rem",
               fontSize: "12px",
-              color: "#f4f6fb",
+              color: "var(--tw-text-primary)",
+              boxShadow: "var(--tw-shadow-card)",
             }}
+            labelStyle={{ color: "var(--tw-text-primary)", fontWeight: 600 }}
             formatter={(value, name) => {
               const label =
                 name === "baseline"
@@ -75,14 +77,14 @@ export function IllustrativeSpendChart({ data }: IllustrativeSpendChartProps) {
           <Area
             type="monotone"
             dataKey="baseline"
-            stroke="#8b5cf6"
+            stroke="#8065E8"
             strokeWidth={2}
             fill="url(#illustrativeBaseline)"
           />
           <Area
             type="monotone"
             dataKey="optimized"
-            stroke="#38bdf8"
+            stroke="#5798F7"
             strokeWidth={2}
             fill="url(#illustrativeOptimized)"
           />

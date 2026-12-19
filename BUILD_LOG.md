@@ -83,3 +83,24 @@ Daily engineering log for **TokenWise** (AI Cost Intelligence Platform, Meterlin
 
 **Tomorrow:**
 - Populate the verified production model catalogue data from `PRICING_SOURCES.md` (keeping unverified fields omitted), build model comparison/optimization scoring on top of `calculateMonthlyWorkloadCost`, and begin wiring the validated workload form to live cost analysis in the UI.
+
+---
+
+## Day 4 — 2026-12-19
+
+**Hours worked:** 5 hours
+
+**Shipped today:**
+- Established persistent light/dark theme support and refined shared UI primitives.
+- Built the responsive dashboard navigation shell and Overview, Workloads, Model Catalogue, and Optimization pages.
+- Integrated the 15-model catalogue and workload cost analysis into the dashboard.
+- Implemented validated workload session persistence across dashboard navigation and reloads.
+- Built model downgrade, routing, committed-capacity, and sequential portfolio optimization engines.
+- Added task-specific quality evidence metadata and integrated evidence-based downgrade eligibility.
+- Expanded automated coverage to 322 passing tests.
+
+**Learned:** Task-specific quality evidence is more defensible than relying on broad commercial model tiers. Optimization levers must be composed sequentially to avoid double-counting savings.
+
+**Stuck on:** Final optimization regression QA remains pending, including browser verification after the quality-evidence integration.
+
+**Tomorrow:** Complete regression QA, fix any approved defects, then prioritize the remaining mandatory MVP features and submission deliverables.

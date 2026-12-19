@@ -172,11 +172,11 @@ export function AnalyticsPreview() {
             <ul className="divide-y divide-border-subtle">
               {ILLUSTRATIVE_WORKLOADS.map((row) => (
                 <li key={row.id} className="py-3.5 first:pt-1 last:pb-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-foreground">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 text-sm font-medium text-foreground">
                       {row.workload}
                     </span>
-                    <span className="font-mono text-xs text-secondary tabular-nums">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-secondary tabular-nums">
                       {row.share}
                     </span>
                   </div>
